@@ -1,0 +1,482 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator grant record stored by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Non-PII public user profile for workspace display.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["member", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Isolated PII user record readable only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "providerId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Enterprise profile, initialization state, templates, and compliance settings for an HR workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "isInitialized": { "type": "boolean" },
+        "enterprise": { "type": "object" },
+        "templates": { "type": "array" },
+        "terminationReasons": { "type": "array" },
+        "resumeRetentionMonths": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "isInitialized", "enterprise", "templates", "terminationReasons", "resumeRetentionMonths", "createdAt", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Organization department node.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "leaderName": { "type": "string", "maxLength": 80 },
+        "headcount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["启用", "停用"] },
+        "effectiveDate": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "changeLogs": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "code", "name", "leaderName", "headcount", "status", "effectiveDate", "description", "changeLogs", "createdAt", "updatedAt"]
+    },
+    "PositionRank": {
+      "title": "PositionRank",
+      "description": "Standard position and rank system entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "jobType": { "type": "string", "enum": ["行政/职能", "技术研发", "AI/算法", "产品/运营", "销售/BD", "设计/创意"] },
+        "rankRange": { "type": "string", "maxLength": 64 },
+        "standardHeadcount": { "type": "integer" },
+        "currentCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["启用", "停用"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "code", "departmentId", "departmentName", "jobType", "rankRange", "standardHeadcount", "currentCount", "status", "createdAt", "updatedAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Employee archive containing PII (phone, email, salary); isolated to workspace owner and admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "empNo": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "positionTitle": { "type": "string", "maxLength": 120 },
+        "rank": { "type": "string", "maxLength": 64 },
+        "managerName": { "type": "string", "maxLength": 80 },
+        "workLocation": { "type": "string", "maxLength": 120 },
+        "hireDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["正式", "试用期", "待离职"] },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "monthlySalary": { "type": "number" },
+        "education": { "type": "string", "maxLength": 200 },
+        "workExperienceSummary": { "type": "string", "maxLength": 2000 },
+        "attachments": { "type": "array" },
+        "employmentHistory": { "type": "array" },
+        "operationLogs": { "type": "array" },
+        "source": { "type": "string", "enum": ["飞书同步", "HR录入"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "empNo", "name", "departmentId", "departmentName", "positionTitle", "rank", "managerName", "workLocation", "hireDate", "status", "phone", "email", "monthlySalary", "education", "workExperienceSummary", "attachments", "employmentHistory", "operationLogs", "source", "createdAt", "updatedAt"]
+    },
+    "RecruitmentRequisition": {
+      "title": "RecruitmentRequisition",
+      "description": "Department headcount requisition workflow entity.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "jobType": { "type": "string", "enum": ["行政/职能", "技术研发", "AI/算法", "产品/运营", "销售/BD", "设计/创意"] },
+        "headcount": { "type": "integer" },
+        "filledCount": { "type": "integer" },
+        "urgency": { "type": "string", "enum": ["紧急", "普通"] },
+        "expectedOnboardDate": { "type": "string", "maxLength": 32 },
+        "requester": { "type": "string", "maxLength": 80 },
+        "approvalStatus": { "type": "string", "enum": ["审批中", "已通过", "已驳回"] },
+        "reason": { "type": "string", "maxLength": 2000 },
+        "createdAtText": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "code", "title", "departmentId", "departmentName", "jobType", "headcount", "filledCount", "urgency", "expectedOnboardDate", "requester", "approvalStatus", "reason", "createdAtText", "createdAt", "updatedAt"]
+    },
+    "JobPostingExplicit": {
+      "title": "JobPostingExplicit",
+      "description": "Explicit job description fields only; hidden AI Must rules and weights remain exclusively server-side.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requisitionId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "departments": { "type": "array" },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "jobType": { "type": "string", "enum": ["行政/职能", "技术研发", "AI/算法", "产品/运营", "销售/BD", "设计/创意"] },
+        "location": { "type": "string", "maxLength": 120 },
+        "employmentType": { "type": "string", "enum": ["全职", "兼职", "实习", "外包"] },
+        "headcount": { "type": "integer" },
+        "reportTo": { "type": "string", "maxLength": 120 },
+        "salaryRange": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["待发布", "招聘中", "暂停招聘", "已完成"] },
+        "aiContentStatus": { "type": "string", "enum": ["AI 草稿", "已确认", "人工创建"] },
+        "jdVersion": { "type": "string", "maxLength": 64 },
+        "contextSnapshotVersion": { "type": "string", "maxLength": 64 },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "responsibilities": { "type": "array" },
+        "mustRequirements": { "type": "array" },
+        "preferredRequirements": { "type": "array" },
+        "companyIntro": { "type": "string", "maxLength": 4000 },
+        "benefits": { "type": "string", "maxLength": 4000 },
+        "jdMarkdownDoc": { "type": "string", "maxLength": 16000 },
+        "hasImplicitRules": { "type": "boolean" },
+        "updatedAtText": { "type": "string", "maxLength": 64 },
+        "ownerName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "requisitionId", "title", "departments", "departmentId", "departmentName", "jobType", "location", "employmentType", "headcount", "reportTo", "salaryRange", "status", "aiContentStatus", "jdVersion", "contextSnapshotVersion", "summary", "responsibilities", "mustRequirements", "preferredRequirements", "companyIntro", "benefits", "updatedAtText", "ownerName", "createdAt", "updatedAt"]
+    },
+    "Candidate": {
+      "title": "Candidate",
+      "description": "Candidate profile containing PII (phone, email, resume text); isolated to workspace owner and admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "currentCompany": { "type": "string", "maxLength": 160 },
+        "currentTitle": { "type": "string", "maxLength": 160 },
+        "yearsOfExp": { "type": "number" },
+        "highestEducation": { "type": "string", "maxLength": 80 },
+        "school": { "type": "string", "maxLength": 160 },
+        "expectedSalary": { "type": "string", "maxLength": 80 },
+        "source": { "type": "string", "enum": ["BOSS直聘", "猎头推荐", "内推", "飞书导入", "官网投递"] },
+        "portfolioUrl": { "type": "string", "maxLength": 500 },
+        "resumeFileName": { "type": "string", "maxLength": 200 },
+        "resumeText": { "type": "string", "maxLength": 30000 },
+        "parsedHighlights": { "type": "array" },
+        "parseStatus": { "type": "string", "enum": ["待核验", "已核验"] },
+        "duplicateOfId": { "type": "string", "maxLength": 128 },
+        "createdAtText": { "type": "string", "maxLength": 64 },
+        "retentionUntil": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "phone", "email", "city", "currentCompany", "currentTitle", "yearsOfExp", "highestEducation", "school", "expectedSalary", "source", "resumeFileName", "resumeText", "parsedHighlights", "parseStatus", "createdAtText", "retentionUntil", "createdAt", "updatedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Candidate job application pipeline item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "maxLength": 160 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "stage": { "type": "string", "enum": ["待筛选", "筛选中", "待复核", "面试中", "待决策", "Offer中", "已录用", "已终止", "已撤回"] },
+        "terminationReason": { "type": "string", "maxLength": 120 },
+        "terminationNote": { "type": "string", "maxLength": 1000 },
+        "terminatedBy": { "type": "string", "maxLength": 80 },
+        "terminatedAtText": { "type": "string", "maxLength": 64 },
+        "reviewRejectionHistory": { "type": "array" },
+        "latestAnalysis": { "type": "object" },
+        "timeline": { "type": "array" },
+        "updatedAtText": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "candidateId", "jobId", "jobTitle", "departmentId", "departmentName", "stage", "reviewRejectionHistory", "timeline", "updatedAtText", "createdAt", "updatedAt"]
+    },
+    "QuestionBankItem": {
+      "title": "QuestionBankItem",
+      "description": "Interview question bank entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["能力验证题", "经历深挖题", "通用能力题"] },
+        "question": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "focusPoint": { "type": "string", "maxLength": 1000 },
+        "followUpHint": { "type": "string", "maxLength": 1000 },
+        "jobTypes": { "type": "array" },
+        "round": { "type": "string", "enum": ["初面", "复面", "终面", "实操评测", "通用"] },
+        "usageCount": { "type": "integer" },
+        "avgRating": { "type": "number" },
+        "status": { "type": "string", "enum": ["AI 草稿", "已入库"] },
+        "createdAtText": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "category", "question", "focusPoint", "followUpHint", "jobTypes", "round", "usageCount", "avgRating", "status", "createdAtText", "createdAt", "updatedAt"]
+    },
+    "InterviewRecord": {
+      "title": "InterviewRecord",
+      "description": "Scheduled interview and interviewer evaluation record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "candidateId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "candidateName": { "type": "string", "maxLength": 80 },
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "jobTitle": { "type": "string", "maxLength": 160 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "round": { "type": "string", "enum": ["初面", "复面", "终面", "实操评测"] },
+        "format": { "type": "string", "enum": ["视频面试", "现场面试", "实操评测"] },
+        "interviewerName": { "type": "string", "maxLength": 80 },
+        "scheduledTime": { "type": "string", "maxLength": 64 },
+        "practiceTaskTitle": { "type": "string", "maxLength": 200 },
+        "practiceTaskPrompt": { "type": "string", "maxLength": 4000 },
+        "questionsUsed": { "type": "array" },
+        "status": { "type": "string", "enum": ["待面试", "待评价", "已评价"] },
+        "rating": { "type": "number" },
+        "practiceScore": { "type": "number" },
+        "result": { "type": "string", "enum": ["通过", "不通过", "待定"] },
+        "feedback": { "type": "string", "maxLength": 4000 },
+        "evaluationHistory": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "applicationId", "candidateId", "candidateName", "jobId", "jobTitle", "departmentId", "round", "format", "interviewerName", "scheduledTime", "questionsUsed", "status", "evaluationHistory", "createdAt", "updatedAt"]
+    },
+    "OfferRecord": {
+      "title": "OfferRecord",
+      "description": "Candidate offer record containing compensation; isolated to owner and admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicationId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "candidateName": { "type": "string", "maxLength": 80 },
+        "jobTitle": { "type": "string", "maxLength": 160 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "monthlySalary": { "type": "number" },
+        "months": { "type": "integer" },
+        "onboardDate": { "type": "string", "maxLength": 32 },
+        "approvalStatus": { "type": "string", "enum": ["审批中", "已批准", "待发送", "已发送", "已接受", "已拒绝"] },
+        "ownerName": { "type": "string", "maxLength": 80 },
+        "createdAtText": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "applicationId", "candidateName", "jobTitle", "departmentName", "monthlySalary", "months", "onboardDate", "approvalStatus", "ownerName", "createdAtText", "createdAt", "updatedAt"]
+    },
+    "ApprovalItem": {
+      "title": "ApprovalItem",
+      "description": "Workflow approval request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["招聘需求", "Offer 审批", "编制调整"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "applicant": { "type": "string", "maxLength": 80 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "submittedAtText": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["待审批", "已通过", "已驳回"] },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "handledAtText": { "type": "string", "maxLength": 64 },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "type", "title", "applicant", "departmentName", "submittedAtText", "status", "summary", "createdAt", "updatedAt"]
+    },
+    "FeishuSyncLog": {
+      "title": "FeishuSyncLog",
+      "description": "Feishu directory sync execution record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchNo": { "type": "string", "maxLength": 64 },
+        "triggerType": { "type": "string", "enum": ["手动同步", "定时同步"] },
+        "scope": { "type": "string", "maxLength": 300 },
+        "syncedCount": { "type": "integer" },
+        "conflictCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["已完成", "部分冲突", "已失败"] },
+        "errorReason": { "type": "string", "maxLength": 1000 },
+        "executedAtText": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "batchNo", "triggerType", "scope", "syncedCount", "conflictCount", "status", "executedAtText", "createdAt", "updatedAt"]
+    },
+    "SkillExecutionLog": {
+      "title": "SkillExecutionLog",
+      "description": "AI skill execution ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskType": { "type": "string", "enum": ["企业画像采集", "JD与规则集生成", "简历解析", "简历筛选", "面试题生成", "AI助手对话"] },
+        "targetName": { "type": "string", "maxLength": 200 },
+        "operator": { "type": "string", "maxLength": 80 },
+        "model": { "type": "string", "maxLength": 80 },
+        "promptVersion": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["等待人工确认", "已完成", "已失败"] },
+        "errorMessage": { "type": "string", "maxLength": 1000 },
+        "executedAtText": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "taskType", "targetName", "operator", "model", "promptVersion", "status", "executedAtText", "createdAt", "updatedAt"]
+    },
+    "AuditLogItem": {
+      "title": "AuditLogItem",
+      "description": "Immutable compliance and sensitive-access audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timeText": { "type": "string", "maxLength": 64 },
+        "operator": { "type": "string", "maxLength": 80 },
+        "role": { "type": "string", "maxLength": 64 },
+        "module": { "type": "string", "maxLength": 80 },
+        "objectName": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 200 },
+        "beforeValue": { "type": "string", "maxLength": 1000 },
+        "afterValue": { "type": "string", "maxLength": 1000 },
+        "reason": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "timeText", "operator", "role", "module", "objectName", "action", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role grant records keyed by Firebase UID."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Non-PII public user profile documents."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "PII-isolated private user information."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "HR workspace settings, enterprise context, and versioned templates."
+    },
+    "/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Organization departments."
+    },
+    "/positions/{posId}": {
+      "schema": { "$ref": "#/entities/PositionRank" },
+      "description": "Standard positions and rank ranges."
+    },
+    "/employees/{empId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Employee archive with PII isolation."
+    },
+    "/requisitions/{reqId}": {
+      "schema": { "$ref": "#/entities/RecruitmentRequisition" },
+      "description": "Recruitment headcount requisitions."
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/JobPostingExplicit" },
+      "description": "Explicit JD postings without hidden AI Must rules or weights."
+    },
+    "/candidates/{candId}": {
+      "schema": { "$ref": "#/entities/Candidate" },
+      "description": "Candidate profiles with PII isolation."
+    },
+    "/applications/{appId}": {
+      "schema": { "$ref": "#/entities/Application" },
+      "description": "Candidate job applications and stage timelines."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionBankItem" },
+      "description": "Interview question bank items."
+    },
+    "/interviews/{interviewId}": {
+      "schema": { "$ref": "#/entities/InterviewRecord" },
+      "description": "Scheduled interviews and evaluations."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/OfferRecord" },
+      "description": "Candidate compensation offers with PII isolation."
+    },
+    "/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/ApprovalItem" },
+      "description": "Pending and processed approval items."
+    },
+    "/feishu_sync_logs/{logId}": {
+      "schema": { "$ref": "#/entities/FeishuSyncLog" },
+      "description": "Feishu sync execution batch logs."
+    },
+    "/skill_executions/{execId}": {
+      "schema": { "$ref": "#/entities/SkillExecutionLog" },
+      "description": "AI skill execution ledger."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogItem" },
+      "description": "Immutable HR compliance audit log records."
+    }
+  }
+}
