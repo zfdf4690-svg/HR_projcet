@@ -71,6 +71,7 @@ import type {
   SubmitInterviewFeedbackRequest,
   UpdateDepartmentRequest,
   UpdateEmployeeRequest,
+  UpdateEnterpriseRequest,
   UpdateJobRequest,
   UpdateOfferStatusRequest,
   UpdatePositionRequest,
